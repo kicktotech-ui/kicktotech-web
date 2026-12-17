@@ -68,6 +68,7 @@ export async function submitApplication(input: ApplicationInput): Promise<Submit
       mentorId: mentor?.id,
       mentorName: mentor?.name,
       amount: cfg.amount,
+      batch: detectBatch(now, cfg.amount, domain),
       status: "PAYMENT_PENDING",
       createdAt: now,
       updatedAt: now,
