@@ -29,7 +29,7 @@ services:
       - key: SUPABASE_DB_URL
         sync: false
       - key: PAYMENT_UPI_ID
-        value: 8007400498@ybl
+        value: kicktotech249958.rzp@rzp@rxairtel
       - key: PAYMENT_PAYEE_NAME
         value: KICK TO TECH
       - key: PAYMENT_AMOUNT
