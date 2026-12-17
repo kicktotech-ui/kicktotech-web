@@ -21,7 +21,7 @@ export function LoginView() {
   const redirect =
     rawRedirect && rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
       ? rawRedirect
-      : "/hackathon/register";
+      : "/dashboard";
   const { refresh } = useAuth();
 
   const [email, setEmail] = useState("");
