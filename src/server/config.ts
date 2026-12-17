@@ -101,5 +101,5 @@ export const config = {
   /**
    * Selects the data backend. Supports "mongodb" or "memory".
    */
-  dataBackend: (process.env.DATA_BACKEND ?? (process.env.MONGODB_URI ? "mongodb" : "memory")) as "memory" | "mongodb",
+  dataBackend: (process.env.DATA_BACKEND ?? (isProd || process.env.MONGODB_URI ? "mongodb" : "memory")) as "memory" | "mongodb",
 } as const;
