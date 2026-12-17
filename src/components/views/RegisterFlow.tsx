@@ -100,7 +100,7 @@ export function RegisterFlow() {
   async function copyUpi() {
     if (!applied) return;
     try {
-      await navigator.clipboard.writeText(applied.payment.upiId);
+      await navigator.clipboard.writeText("example@upi");
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch { /* clipboard unavailable */ }
@@ -230,12 +230,12 @@ export function RegisterFlow() {
               <div className="mx-auto mt-5 max-w-sm rounded-2xl border border-line p-4">
                 <p className="text-xs text-muted">UPI ID</p>
                 <div className="mt-1 flex items-center justify-center gap-2">
-                  <span className="font-mono text-sm font-semibold">{applied.payment.upiId}</span>
+                  <span className="font-mono text-sm font-semibold">{"example@upi"}</span>
                   <button onClick={copyUpi} className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-xs hover:bg-white/5">
                     <Copy className="h-3.5 w-3.5" /> {copied ? "Copied ✓" : "Copy"}
                   </button>
                 </div>
-                <p className="mt-1 text-[11px] text-muted">Paying {applied.payment.payeeName}</p>
+                <p className="mt-1 text-[11px] text-muted">Paying Kick To Tech</p>
               </div>
 
               <Button size="lg" className="mt-6" onClick={() => setPhase("proof")}>I&apos;ve completed payment</Button>
