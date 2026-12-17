@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Check, Loader2, ArrowRight, ArrowLeft, ShieldCheck, Copy, MessageCircle, Clock, BadgeCheck } from "lucide-react";
 import { internshipProgram } from "@/data/mock/internship";
 import { api, ApiError } from "@/lib/api";
+import { useAuth } from "@/components/providers";
 import { Container, Section } from "@/components/ui";
 import { Button } from "@/components/ui/Button";
 import { DomainCard } from "@/components/cards/DomainCard";
@@ -28,6 +31,8 @@ type Phase = "form" | "pay" | "proof" | "submitted";
 
 export function RegisterFlow() {
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const [phase, setPhase] = useState<Phase>("form");
   const [step, setStep] = useState(0);
   const [personal, setPersonal] = useState({ name: "", email: "", phone: "" });
@@ -42,6 +47,21 @@ export function RegisterFlow() {
   const [error, setError] = useState<string | null>(null);
   const [applied, setApplied] = useState<ApplyResponse | null>(null);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      router.replace(`/login?redirect=${encodeURIComponent("/internship/register")}`);
+      return;
+    }
+    setPersonal((current) => ({
+      ...current,
+      name: user.name || current.name,
+      email: user.email || current.email,
+      phone: user.phone || current.phone,
+    }));
+    setAcademic((current) => ({ ...current, college: user.college || current.college }));
+  }, [authLoading, user, router]);
 
   const markTouched = (key: string) => setTouched((t) => ({ ...t, [key]: true }));
 
@@ -130,6 +150,21 @@ export function RegisterFlow() {
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Could not update your application. WhatsApp was opened; please retry.");
     }
+  }
+
+  if (authLoading || !user) {
+    return (
+      <Section className="pt-16">
+        <Container className="max-w-xl text-center">
+          <Loader2 className="mx-auto h-6 w-6 animate-spin text-accent" />
+          <p className="mt-3 text-sm text-muted">Checking your student account…</p>
+          <p className="mt-3 text-sm text-muted">
+            Please <Link className="text-accent underline" href={`/login?redirect=${encodeURIComponent("/internship/register")}`}>sign in</Link> or{" "}
+            <Link className="text-accent underline" href={`/signup?redirect=${encodeURIComponent("/internship/register")}`}>create an account</Link> to apply.
+          </p>
+        </Container>
+      </Section>
+    );
   }
 
   return (
