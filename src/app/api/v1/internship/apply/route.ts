@@ -2,6 +2,7 @@ import { route, ok, parseJson, fail } from "@/server/http";
 import { applicationSchema } from "@/server/validation";
 import { submitApplication } from "@/server/applications";
 import { isInternshipMaintenance } from "@/config/features";
+import { readSession } from "@/server/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,8 +22,21 @@ export const POST = route(async (req, { requestId }) => {
     );
   }
 
+  const auth = await readSession("student", req);
+  if (!auth?.user || auth.user.status !== "active" || auth.user.type !== "student") {
+    return fail("UNAUTHENTICATED", "Please sign in or create a student account before applying for an internship.", undefined, requestId);
+  }
+
   const input = await parseJson(req, applicationSchema);
-  const { application, duplicate, payment, whatsappUrl } = await submitApplication(input);
+  // Account identity is authoritative; clients cannot submit under another identity.
+  const authenticatedInput = {
+    ...input,
+    name: auth.user.name,
+    email: auth.user.email,
+    phone: auth.user.phone || input.phone,
+    college: auth.user.college || input.college,
+  };
+  const { application, duplicate, payment, whatsappUrl } = await submitApplication(authenticatedInput);
   return ok(
     {
       applicationId: application.applicationId,
