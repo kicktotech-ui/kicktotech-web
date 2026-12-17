@@ -108,10 +108,28 @@ export function RegisterFlow() {
 
   async function sendProof() {
     if (!applied) return;
-    // Record proof-submitted server-side (verification remains manual/admin).
-    try { await api.post("/internship/apply/proof", { applicationId: applied.applicationId }); } catch { /* non-blocking */ }
-    if (applied.whatsappUrl) window.open(applied.whatsappUrl, "_blank");
-    setPhase("submitted");
+    if (!applied.whatsappUrl) {
+      setError("WhatsApp is not configured. Please contact the team before submitting payment proof.");
+      return;
+    }
+
+    // Open the WhatsApp tab synchronously inside the click handler. Opening it
+    // only after awaiting the API can be blocked by the browser's popup blocker.
+    const whatsappTab = window.open(applied.whatsappUrl, "_blank");
+    if (!whatsappTab) {
+      setError("Your browser blocked the WhatsApp tab. Allow pop-ups for kicktotech.in, then try again.");
+      return;
+    }
+
+    setError(null);
+    try {
+      // Only mark proof submitted after the user explicitly clicks the button
+      // and the WhatsApp handoff has successfully been initiated.
+      await api.post("/internship/apply/proof", { applicationId: applied.applicationId });
+      setPhase("submitted");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Could not update your application. WhatsApp was opened; please retry.");
+    }
   }
 
   return (
@@ -253,6 +271,7 @@ export function RegisterFlow() {
               <p className="mx-auto mt-3 max-w-md text-sm text-muted">
                 To complete your application, please send your payment proof to our team on WhatsApp. Your payment will be manually verified by an administrator.
               </p>
+              {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
               <div className="mt-6 flex flex-col items-center gap-3">
                 <Button size="lg" onClick={sendProof} disabled={!applied.whatsappUrl}>
                   <MessageCircle className="h-4 w-4" /> Send payment proof on WhatsApp
