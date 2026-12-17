@@ -16,7 +16,7 @@ export const POST = route(async (req, { requestId }) => {
   if (isInternshipMaintenance()) {
     return fail(
       "MAINTENANCE_MODE",
-      "Internship registrations are temporarily paused while our team is prioritizing the PromptWars Hackathon. Please visit /hackathon for our active event.",
+      "Internship registrations are temporarily paused. Please check back soon or contact support@kicktotech.in for assistance.",
       undefined,
       requestId,
     );
