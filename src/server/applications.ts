@@ -213,7 +213,10 @@ export async function grantInternshipAccess(
       avatarColor: "#0057ff",
     };
 
-    await Promise.allSettled([
+    // Both writes are required. Promise.allSettled silently hid failed writes,
+    // allowing this endpoint to report success even when MongoDB saved nothing.
+    // These upserts are idempotent, so a retry safely completes a partial write.
+    await Promise.all([
       db.collection("interns").updateOne({ id: verified.id }, { $set: internDoc }, { upsert: true }),
       db.collection("manual_activations").updateOne(
         { id: `act_${verified.id}` },
@@ -233,7 +236,8 @@ export async function grantInternshipAccess(
       ),
     ]);
   } catch (err) {
-    console.warn("[applications] Could not write intern/activation records to MongoDB:", err);
+    console.error("[applications] Could not write intern/activation records to MongoDB:", err);
+    throw new AppError("SERVER_ERROR", "Internship access records could not be saved. Please retry.");
   }
 
   // Attempt confirmation email
