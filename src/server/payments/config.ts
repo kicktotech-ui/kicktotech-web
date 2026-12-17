@@ -17,7 +17,7 @@ export interface PaymentConfig {
   messageTemplate: string; // supports {name} {domain} {applicationId} {amount}
 }
 
-const DEFAULT_UPI_ID = "8007400498@ybl";
+const DEFAULT_UPI_ID = "kicktotech249958.rzp@rzp@rxairtel";
 const DEFAULT_WHATSAPP_NUMBER = "918007400498";
 
 function normalizeWhatsappNumber(value: string): string {
