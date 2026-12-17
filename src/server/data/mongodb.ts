@@ -31,7 +31,7 @@ function getMongoUri(): string {
   return uri;
 }
 
-const DB_NAME = process.env.MONGODB_DB_NAME || "kicktotech";
+const DB_NAME = process.env.MONGODB_DB_NAME || "kicktotech_db_user";
 
 const globalRef = globalThis as unknown as {
   __kttMongoClient?: MongoClient;
