@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Loader2, GraduationCap, Building2, Eye, EyeOff } from "lucide-react";
 import { isAdminEmail } from "@/lib/authRules";
@@ -16,6 +16,9 @@ type Role = "student" | "company";
 
 export function SignupView() {
   const router = useRouter();
+  const params = useSearchParams();
+  const rawRedirect = params.get("redirect");
+  const redirect = rawRedirect && rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "/dashboard";
   const { refresh } = useAuth();
   const [step, setStep] = useState(0);
   const [role, setRole] = useState<Role>("student");
@@ -28,7 +31,7 @@ export function SignupView() {
   // --- Validation ---
   const nameValid = account.name.trim().length >= 2;
   const emailValid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(account.email);
-  const passwordValid = account.password.length >= 6;
+  const passwordValid = account.password.length >= 8;
   const accountValid = nameValid && emailValid && passwordValid;
 
   const phoneValid = /^\+?\d[\d\s-]{7,}$/.test(extra.phone.trim());
@@ -92,7 +95,7 @@ export function SignupView() {
 
       await refresh();
       setLoading(false);
-      router.push("/hackathon/register");
+      router.push(redirect);
     } catch (err) {
       setLoading(false);
       setError((err as Error)?.message || "Network error. Please try again.");
@@ -147,7 +150,7 @@ export function SignupView() {
                   type={showPassword ? "text" : "password"}
                   value={account.password}
                   onChange={(e) => setAccount({ ...account, password: e.target.value })}
-                  placeholder="At least 6 characters"
+                  placeholder="At least 8 characters"
                   required
                   className="pr-11"
                 />
