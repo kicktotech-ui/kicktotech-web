@@ -23,19 +23,19 @@ const DEFAULT_WHATSAPP_NUMBER = "918007400498";
 function normalizeWhatsappNumber(value: string): string {
   const digits = value.replace(/\D/g, "");
   if (digits.length === 10) return `91${digits}`;
-  if (digits.length === 12 && digits.startsWith("91")) return digits;
-  return digits;
+  if (digits.length >= 8 && digits.length <= 15) return digits;
+  return "";
 }
 
 export function getPaymentConfig(): PaymentConfig {
+  const whatsappNumber = normalizeWhatsappNumber(process.env.PAYMENT_WHATSAPP_NUMBER?.trim() || "") || DEFAULT_WHATSAPP_NUMBER;
+
   return {
     upiId: process.env.PAYMENT_UPI_ID?.trim() || DEFAULT_UPI_ID,
     payeeName: process.env.PAYMENT_PAYEE_NAME?.trim() || "KICK TO TECH",
     amount: Number(process.env.PAYMENT_AMOUNT ?? 449) || 449,
     currency: "INR",
-    whatsappNumber: normalizeWhatsappNumber(
-      process.env.PAYMENT_WHATSAPP_NUMBER?.trim() || DEFAULT_WHATSAPP_NUMBER,
-    ),
+    whatsappNumber,
     note: process.env.PAYMENT_NOTE?.trim() || "KICK TO TECH internship payment",
     messageTemplate:
       process.env.PAYMENT_WHATSAPP_TEMPLATE?.trim() ||
