@@ -2,9 +2,9 @@
  * Manual UPI + WhatsApp payment configuration.
  *
  * This is NOT a payment gateway. There is no order/webhook/signature. The UPI
- * ID + WhatsApp number are operational config (not secrets) and are read from
- * the environment so nothing is hardcoded. Safe placeholder defaults keep local
- * dev working; real values are supplied later via .env.local.
+ * ID + WhatsApp number are operational config (not secrets). Environment
+ * variables override the confirmed production defaults so registration still
+ * works when a hosting environment omits optional payment variables.
  */
 
 export interface PaymentConfig {
@@ -17,14 +17,26 @@ export interface PaymentConfig {
   messageTemplate: string; // supports {name} {domain} {applicationId} {amount}
 }
 
+const DEFAULT_UPI_ID = "8007400498@ybl";
+const DEFAULT_WHATSAPP_NUMBER = "918007400498";
+
+function normalizeWhatsappNumber(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  if (digits.length === 10) return `91${digits}`;
+  if (digits.length === 12 && digits.startsWith("91")) return digits;
+  return digits;
+}
+
 export function getPaymentConfig(): PaymentConfig {
   return {
-    upiId: process.env.PAYMENT_UPI_ID?.trim() || "example@upi",
-    payeeName: process.env.PAYMENT_PAYEE_NAME?.trim() || "Kick To Tech",
+    upiId: process.env.PAYMENT_UPI_ID?.trim() || DEFAULT_UPI_ID,
+    payeeName: process.env.PAYMENT_PAYEE_NAME?.trim() || "KICK TO TECH",
     amount: Number(process.env.PAYMENT_AMOUNT ?? 449) || 449,
     currency: "INR",
-    whatsappNumber: (process.env.PAYMENT_WHATSAPP_NUMBER ?? "").replace(/[^\d]/g, ""),
-    note: process.env.PAYMENT_NOTE?.trim() || "Kick To Tech certificate processing fee",
+    whatsappNumber: normalizeWhatsappNumber(
+      process.env.PAYMENT_WHATSAPP_NUMBER?.trim() || DEFAULT_WHATSAPP_NUMBER,
+    ),
+    note: process.env.PAYMENT_NOTE?.trim() || "KICK TO TECH internship payment",
     messageTemplate:
       process.env.PAYMENT_WHATSAPP_TEMPLATE?.trim() ||
       "Hello, I have completed the certificate payment.\n\nName: {name}\nDomain: {domain}\nApplication ID: {applicationId}\nAmount: ₹{amount}\n\nI am sending my payment proof for verification.",
